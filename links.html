@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ساخت لینک مهمانان</title>
+<style>
+body{font-family:Tahoma,system-ui,sans-serif;background:#fbf3f1;color:#4a2c2a;margin:0;padding:20px}
+.wrap{max-width:640px;margin:auto}
+h1{font-size:22px;color:#a2546a;text-align:center}
+p.hint{font-size:14px;line-height:1.9;color:#7a5a58}
+textarea{width:100%;box-sizing:border-box;height:180px;font:16px Tahoma,sans-serif;padding:12px;border:1px solid #e3c3c3;border-radius:12px}
+button{background:#b5677d;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:15px Tahoma,sans-serif;cursor:pointer}
+button.s{background:#fff;color:#b5677d;border:1px solid #e3c3c3;padding:6px 10px;font-size:13px}
+.row{background:#fff;border:1px solid #f0dada;border-radius:12px;padding:12px;margin:10px 0}
+.row b{display:block;margin-bottom:6px}
+.row code{display:block;direction:ltr;text-align:left;font-size:12px;word-break:break-all;color:#555;margin-bottom:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.top{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ساخت لینک کارت برای هر مهمان</h1>
+<p class="hint">نام هر مهمان را در یک خط بنویسید، مثلاً «خانوادهٔ محترم احمدی». برای هر نام یک لینک جدا ساخته می‌شود. وقتی مهمان لینک را باز کند، کارت با نام خودش نشان داده می‌شود.</p>
+<textarea id="names" placeholder="خانوادهٔ محترم احمدی&#10;جناب آقای رضایی و خانواده&#10;سرکار خانم کریمی"></textarea>
+<div class="top">
+<button id="make">ساخت لینک‌ها</button>
+<button class="s" id="copyall" hidden>کپی همهٔ لینک‌ها</button>
+</div>
+<div id="out"></div>
+</div>
+<script>
+const base=new URL('./',location.href).href;
+const $=s=>document.querySelector(s);
+const saved=localStorage.getItem('guestNames');if(saved)$('#names').value=saved;
+function linkFor(n){return base+'?guest='+encodeURIComponent(n)}
+function msgFor(n){return n+' عزیز،\nبا کمال افتخار شما را به جشن عروسی خاطره و ذبیح‌الله دعوت می‌کنیم.\nکارت دعوت شما:\n'+linkFor(n)}
+async function copy(t,btn){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}const o=btn.textContent;btn.textContent='کپی شد ✓';setTimeout(()=>btn.textContent=o,1500)}
+let list=[];
+$('#make').addEventListener('click',()=>{
+  const v=$('#names').value;localStorage.setItem('guestNames',v);
+  list=v.split('\n').map(s=>s.trim()).filter(Boolean);
+  const out=$('#out');out.textContent='';
+  list.forEach(n=>{
+    const r=document.createElement('div');r.className='row';
+    const b=document.createElement('b');b.textContent=n;
+    const c=document.createElement('code');c.textContent=linkFor(n);
+    const a=document.createElement('div');a.className='acts';
+    const b1=document.createElement('button');b1.className='s';b1.textContent='کپی لینک';b1.addEventListener('click',()=>copy(linkFor(n),b1));
+    const b2=document.createElement('button');b2.className='s';b2.textContent='کپی پیام با لینک';b2.addEventListener('click',()=>copy(msgFor(n),b2));
+    const b3=document.createElement('a');b3.className='s';b3.textContent='ارسال در واتساپ';b3.href='https://wa.me/?text='+encodeURIComponent(msgFor(n));b3.target='_blank';b3.rel='noopener';
+    b3.style.cssText='background:#25d366;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;text-decoration:none';
+    const b4=document.createElement('a');b4.textContent='پیش‌نمایش';b4.href=linkFor(n);b4.target='_blank';b4.rel='noopener';
+    b4.style.cssText='color:#b5677d;font-size:13px;padding:6px 4px';
+    a.append(b1,b2,b3,b4);r.append(b,c,a);out.append(r);
+  });
+  $('#copyall').hidden=!list.length;
+});
+$('#copyall').addEventListener('click',e=>copy(list.map(n=>n+'\n'+linkFor(n)).join('\n\n'),e.target));
+</script>
+</body>
+</html>
