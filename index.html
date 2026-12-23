@@ -277,6 +277,8 @@ const CONFIG = {
   address: 'بلوار الغدیر، روبه‌روی دانشگاه قم (هتل ونوس)',
   mapUrl:  'https://www.google.com/maps/search/?api=1&query=34.6037937%2C50.8262317',
   start:   '2027-01-07T19:00:00+03:30', // تاریخ و ساعت شروع (وقت ایران)
+  // فرم گوگل برای جمع‌شدن خودکار پاسخ‌ها (خالی = فقط واتس‌اپ)
+  form: { action:'', name:'', status:'', guest:'' },
   whatsapp:'61492286867'                // شمارهٔ واتس‌اپ برای دریافت پاسخ مهمانان
 };
 const DEFAULT_GUEST = 'خانوادهٔ محترم احمدی';
@@ -343,14 +345,36 @@ const tick=()=>{let s=Math.max(0,Math.floor((target-Date.now())/1000));const D=M
  $('#cdD').textContent=fa(D);$('#cdH').textContent=fa(H);$('#cdM').textContent=fa(M);$('#cdS').textContent=fa(s)};
 tick();setInterval(tick,1000);
 
-$('#rsvp').addEventListener('submit',e=>{
+const saveAnswer=(n,yes)=>{
+ const F=CONFIG.form;
+ if(!F||!F.action)return Promise.resolve(false);
+ const body=new URLSearchParams();
+ body.append(F.name,n);body.append(F.status,yes?'می‌آید':'نمی‌آید');
+ if(F.guest)body.append(F.guest,guest);
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),10000);
+ return fetch(F.action,{method:'POST',mode:'no-cors',body,signal:ctl.signal}).then(()=>true,()=>false).finally(()=>clearTimeout(t));
+};
+$('#rsvp').addEventListener('submit',async e=>{
  e.preventDefault();
+ const form=e.target,btn=form.querySelector('button[type=submit]');
  const n=$('#r-name').value.trim()||guest,yes=$('#a-yes').checked;
  const msg=yes?`سلام، ${n} در عروسی خاطره و ذبیح‌الله شرکت می‌کند. مبارک باشد!`:`سلام، ${n} متأسفانه نمی‌تواند در عروسی شرکت کند. مبارک باشد!`;
- const th=$('#thanks');
- th.textContent=yes?`${n}، تشکر! پاسخ شما آماده شد. برای رسیدن به ما، دکمهٔ زیر را بزنید.`:`${n}، تشکر که خبر دادید. جای‌تان خالی خواهد بود.`;
- if(CONFIG.whatsapp){const a=document.createElement('a');a.href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;a.target='_blank';a.rel='noopener';a.className='wa';a.textContent='ارسال پاسخ در واتس‌اپ';th.append(a)}
- th.style.display='block';e.target.style.display='none';
+ btn.disabled=true;const bt=btn.textContent;btn.textContent='در حال ثبت…';
+ const useForm=!!(CONFIG.form&&CONFIG.form.action);
+ const saved=await saveAnswer(n,yes);
+ btn.disabled=false;btn.textContent=bt;
+ const th=$('#thanks');th.textContent='';
+ const p=document.createElement('p');p.style.margin='0';
+ if(saved){
+  p.textContent=yes?`${n}، تشکر! پاسخ شما ثبت شد ✓ منتظر دیدن‌تان هستیم.`:`${n}، تشکر که خبر دادید. پاسخ شما ثبت شد ✓`;
+ }else if(useForm){
+  p.textContent='پاسخ شما ثبت نشد (شاید اینترنت مشکل دارد). لطفاً با دکمهٔ واتس‌اپ پایین بفرستید.';
+ }else{
+  p.textContent=yes?`${n}، تشکر! برای رسیدن پاسخ به ما، دکمهٔ زیر را بزنید.`:`${n}، تشکر که خبر دادید. برای رسیدن پاسخ به ما، دکمهٔ زیر را بزنید.`;
+ }
+ th.append(p);
+ if(CONFIG.whatsapp){const a=document.createElement('a');a.href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;a.target='_blank';a.rel='noopener';a.className='wa';a.textContent=saved?'ارسال در واتس‌اپ هم (اختیاری)':'ارسال پاسخ در واتس‌اپ';if(saved){a.style.background='#fff';a.style.border='1px solid #25d366';a.style.color='#128c4a'}th.append(a)}
+ th.style.display='block';form.style.display='none';
  if(yes)burst('50%','70%',30,40);
 });
 }
