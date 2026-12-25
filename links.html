@@ -35,7 +35,7 @@ button.s{background:#fff;color:#b5677d;border:1px solid #e3c3c3;padding:6px 10px
 const base=new URL('./',location.href).href;
 const $=s=>document.querySelector(s);
 const saved=localStorage.getItem('guestNames');if(saved)$('#names').value=saved;
-function linkFor(n){return base+'?guest='+encodeURIComponent(n)}
+function linkFor(n){return base+'?n='+encodeURIComponent(n)}
 function msgFor(n){return n+' عزیز،\nبا کمال افتخار شما را به جشن عروسی خاطره و ذبیح‌الله دعوت می‌کنیم.\nکارت دعوت شما:\n'+linkFor(n)}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}const o=btn.textContent;btn.textContent='کپی شد ✓';setTimeout(()=>btn.textContent=o,1500)}
 let list=[];
