@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-<head><!-- v2026-12-30d -->
+<head><!-- v2026-12-30e -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عروسی خاطره و ذبیح‌الله</title>
@@ -292,7 +292,7 @@ const app=$('#app'),scene=$('#scene');
 
 let guest=DEFAULT_GUEST;
 if(BAKED_GUEST){guest=BAKED_GUEST;document.getElementById('edit').hidden=true}
-else{try{const hs=location.hash.slice(1);let q=new URLSearchParams(location.search).get('n')||new URLSearchParams(location.search).get('guest')||new URLSearchParams(hs).get('n')||new URLSearchParams(hs).get('guest');if(!q&&hs&&hs.indexOf('=')<0){try{q=decodeURIComponent(hs)}catch(e){q=hs}q=q.replace(/[_]+/g,' ')}if(q&&q.trim())guest=q.trim()}catch(e){}}
+else{try{const hs=location.hash.slice(1);let q=(function(){const g=new URLSearchParams(location.search).get('g');if(!g)return null;const GA="ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی \u200cآئءأؤةيكٔإۀ",GC="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRS";let o='';for(const c of g){const i=GC.indexOf(c);if(i<0)return null;o+=GA[i]}return o})()||new URLSearchParams(location.search).get('n')||new URLSearchParams(location.search).get('guest')||new URLSearchParams(hs).get('n')||new URLSearchParams(hs).get('guest');if(!q&&hs&&hs.indexOf('=')<0){try{q=decodeURIComponent(hs)}catch(e){q=hs}q=q.replace(/[_]+/g,' ')}if(q&&q.trim())guest=q.trim()}catch(e){}}
 const setName=n=>{document.querySelectorAll('.gname').forEach(e=>e.textContent=n);$('#r-name').value=(n===DEFAULT_GUEST?'':n);$('#gIn').value=n};
 setName(guest);
 
